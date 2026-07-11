@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>密碼外洩查詢與強度檢測｜免費線上工具 - SecTools</title>
+<meta name="description" content="免費檢查你的密碼是否曾在資料外洩中出現、測試密碼強度與破解所需時間，並產生高強度隨機密碼。密碼全程在瀏覽器端處理、絕不外送（採 HaveIBeenPwned k-anonymity），也可查詢 Email 是否曾遭外洩。">
+<meta name="keywords" content="密碼外洩查詢, 密碼強度檢測, 密碼安全, 資料外洩, have i been pwned, 密碼產生器, email 外洩查詢, 帳號外洩, 弱密碼, SecTools">
+<link rel="canonical" href="https://password.sectools.tw/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SecTools 密碼安全工具">
+<meta property="og:title" content="密碼外洩查詢與強度檢測｜免費線上工具">
+<meta property="og:description" content="檢查密碼是否外洩、測試強度、產生強密碼、查 Email 外洩。密碼全程在瀏覽器端處理，絕不外送。">
+<meta property="og:url" content="https://password.sectools.tw/">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="密碼外洩查詢與強度檢測｜免費線上工具">
+<meta name="twitter:description" content="檢查密碼是否外洩、測試強度、產生強密碼、查 Email 外洩。密碼絕不外送。">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"SecTools 密碼安全工具","url":"https://password.sectools.tw/","applicationCategory":"SecurityApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"TWD"},"inLanguage":"zh-Hant-TW","description":"免費線上密碼外洩查詢、密碼強度檢測、強密碼產生器與 Email 外洩查詢。密碼全程在瀏覽器端處理，絕不外送。"}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/zxcvbn/4.4.2/zxcvbn.js" defer></script>
+<style>
+  :root{--bg:#f7f9fc;--card:#fff;--line:#e4e8ee;--txt:#0f172a;--sub:#51607a;--accent:#0f766e;--blue:#2563eb;--red:#dc2626;--amber:#d97706;--green:#16a34a;--radius:14px}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Noto Sans TC",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.6}
+  .wrap{max-width:760px;margin:0 auto;padding:32px 18px 60px}
+  header.hero{text-align:center;margin-bottom:22px}
+  header.hero h1{font-size:28px;line-height:1.3;margin:0 0 10px}
+  header.hero p{color:var(--sub);font-size:15px;margin:0 auto;max-width:600px}
+  .privacy{display:flex;gap:10px;align-items:flex-start;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:12px;padding:12px 14px;font-size:13.5px;margin:18px 0 26px}
+  .privacy b{color:#064e3b}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 20px;margin-bottom:18px}
+  .card h2{font-size:18px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+  .card .hint{color:var(--sub);font-size:13px;margin:0 0 16px}
+  .field{display:flex;gap:8px;flex-wrap:wrap}
+  input[type=text],input[type=password],input[type=email]{flex:1;min-width:0;font-size:15px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--txt);font-family:inherit}
+  input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(15,118,110,.12)}
+  button{font-size:15px;font-weight:600;padding:11px 18px;border:0;border-radius:10px;background:var(--accent);color:#fff;cursor:pointer;font-family:inherit;transition:opacity .15s,background .15s}
+  button:hover{opacity:.9}
+  button.ghost{background:#fff;color:var(--txt);border:1px solid var(--line)}
+  button.ghost:hover{border-color:var(--accent);opacity:1}
+  .toggle-eye{background:#fff;color:var(--sub);border:1px solid var(--line);padding:11px 12px}
+  .result{margin-top:16px;font-size:14.5px}
+  .hidden{display:none}
+  .meter{height:8px;border-radius:6px;background:#eef1f5;overflow:hidden;margin:14px 0 8px}
+  .meter i{display:block;height:100%;width:0;border-radius:6px;transition:width .25s,background .25s}
+  .rowline{display:flex;justify-content:space-between;font-size:13.5px;color:var(--sub);margin:4px 0}
+  .rowline b{color:var(--txt)}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .tag{font-size:12px;padding:3px 9px;border-radius:20px;background:#eef2f7;color:#334155}
+  .badge{display:inline-block;font-size:13px;font-weight:600;padding:4px 12px;border-radius:20px}
+  .b-red{background:#fef2f2;color:var(--red)}
+  .b-green{background:#f0fdf4;color:var(--green)}
+  .b-amber{background:#fffbeb;color:var(--amber)}
+  ul.tips{margin:10px 0 0;padding-left:20px;color:var(--sub);font-size:13.5px}
+  ul.tips li{margin:3px 0}
+  .genout{display:flex;gap:8px;align-items:center;margin-top:6px}
+  .genout input{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:16px}
+  .ctrls{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:14px}
+  .ctrl{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--sub)}
+  .ctrl input[type=range]{flex:1}
+  .chk{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--txt)}
+  .chk label{display:flex;align-items:center;gap:6px;cursor:pointer}
+  .breach{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+  .breach img{width:38px;height:38px;border-radius:8px;object-fit:contain;background:#f1f5f9;flex:none}
+  .breach .bt{font-weight:600}
+  .breach .bd{font-size:12.5px;color:var(--sub);margin-top:2px}
+  .spin{display:inline-block;width:15px;height:15px;border:2px solid #cbd5e1;border-top-color:var(--accent);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:30px;line-height:1.8}
+  footer a{color:var(--blue);text-decoration:none}
+  .toolslink{text-align:center;margin-bottom:8px}
+  .toolslink a{color:var(--blue);text-decoration:none;font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="toolslink"><a href="https://sectools.tw/tools">← SecTools 工具集</a></div>
+  <header class="hero">
+    <h1>🔐 密碼外洩查詢與強度檢測</h1>
+    <p>檢查你的密碼是否曾在資料外洩中出現、測試強度與破解時間，並產生高強度密碼。也可以查 Email 有沒有遭外洩。</p>
+  </header>
+
+  <div class="privacy">
+    <span style="font-size:18px;line-height:1">🛡️</span>
+    <div><b>你的密碼不會離開這台裝置。</b> 密碼強度分析完全在瀏覽器內完成；外洩查詢採用 <b>k-anonymity</b>——只把密碼 SHA-1 雜湊的<b>前 5 碼</b>送到 Have I Been Pwned，對方無從得知你的完整密碼。原始碼公開可查證。</div>
+  </div>
+
+  <!-- 密碼檢測（強度 + 外洩） -->
+  <div class="card">
+    <h2>🔎 密碼檢測</h2>
+    <p class="hint">輸入密碼即時評估強度，按「檢查是否外洩」比對已知外洩資料庫。</p>
+    <div class="field">
+      <input type="password" id="pw" placeholder="輸入要檢測的密碼" autocomplete="off" spellcheck="false">
+      <button class="toggle-eye" id="eye" type="button" aria-label="顯示密碼">👁</button>
+      <button id="checkBreach" type="button">檢查是否外洩</button>
+    </div>
+    <div id="strength" class="result hidden">
+      <div class="meter"><i id="meterbar"></i></div>
+      <div class="rowline"><span>強度</span><b id="sLabel">—</b></div>
+      <div class="rowline"><span>估計破解時間（離線暴力）</span><b id="sTime">—</b></div>
+      <ul class="tips" id="sTips"></ul>
+    </div>
+    <div id="breachResult" class="result hidden"></div>
+  </div>
+
+  <!-- 強密碼產生器 -->
+  <div class="card">
+    <h2>🎲 強密碼產生器</h2>
+    <p class="hint">一鍵產生高強度隨機密碼，使用瀏覽器安全亂數（crypto）。</p>
+    <div class="ctrls">
+      <div class="ctrl"><span style="min-width:64px">長度 <b id="lenval">16</b></span><input type="range" id="len" min="8" max="64" value="16"></div>
+      <div class="chk">
+        <label><input type="checkbox" id="up" checked> 大寫 A-Z</label>
+        <label><input type="checkbox" id="low" checked> 小寫 a-z</label>
+        <label><input type="checkbox" id="num" checked> 數字 0-9</label>
+        <label><input type="checkbox" id="sym" checked> 符號 !@#$</label>
+        <label><input type="checkbox" id="amb"> 排除易混淆字元 (0O1lI)</label>
+      </div>
+    </div>
+    <div class="genout">
+      <input type="text" id="genpw" readonly placeholder="按產生">
+      <button class="ghost" id="genBtn" type="button">產生</button>
+      <button class="ghost" id="copyBtn" type="button">複製</button>
+    </div>
+    <div class="rowline" style="margin-top:10px"><span>此密碼強度</span><b id="genStrength">—</b></div>
+  </div>
+
+  <!-- Email 外洩查詢 -->
+  <div class="card">
+    <h2>📧 Email 外洩查詢</h2>
+    <p class="hint">查詢你的 Email 是否出現在已知的資料外洩事件中。此功能會將 Email 傳送至 <a href="https://xposedornot.com/" target="_blank" rel="noopener">XposedOrNot</a> API 查詢。</p>
+    <div class="field">
+      <input type="email" id="email" placeholder="you@example.com" autocomplete="off" spellcheck="false">
+      <button id="checkEmail" type="button">查詢</button>
+    </div>
+    <div id="emailResult" class="result hidden"></div>
+  </div>
+
+  <footer>
+    密碼外洩資料來源：<a href="https://haveibeenpwned.com/" target="_blank" rel="noopener">Have I Been Pwned</a>（Pwned Passwords, k-anonymity）·
+    Email 外洩資料來源：<a href="https://xposedornot.com/" target="_blank" rel="noopener">XposedOrNot</a>　<br>
+    由 <a href="https://sectools.tw" target="_blank" rel="noopener">SecTools.tw</a> 維護 · 開放原始碼於 <a href="https://github.com/stwater20" target="_blank" rel="noopener">GitHub</a> · 本工具僅供參考，不儲存任何輸入內容
+  </footer>
+</div>
+
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  // ---- 顯示/隱藏密碼 ----
+  var pw=$('#pw');
+  $('#eye').addEventListener('click',function(){
+    pw.type = pw.type==='password'?'text':'password';
+    this.textContent = pw.type==='password'?'👁':'🙈';
+  });
+
+  // ---- SHA-1 (for HIBP k-anonymity) ----
+  async function sha1(str){
+    var buf=await crypto.subtle.digest('SHA-1', new TextEncoder().encode(str));
+    return [].map.call(new Uint8Array(buf),function(b){return b.toString(16).padStart(2,'0')}).join('').toUpperCase();
+  }
+  function fmtInt(n){return Number(n).toLocaleString('en-US')}
+
+  // ---- 破解時間（依 zxcvbn guesses 換算，離線每秒 1e10 次）----
+  function crackTime(guesses){
+    var secs = guesses/1e10;
+    if(secs<1) return '瞬間';
+    var units=[['秒',60],['分鐘',60],['小時',24],['天',365],['年',100],['世紀',Infinity]];
+    var v=secs, i=0;
+    for(;i<units.length-1 && v>=units[i][1];i++){ v=v/units[i][1]; }
+    if(units[i][0]==='世紀' && v>1e6) return '超過百萬世紀';
+    return (v<10? v.toFixed(1): Math.round(v)) + ' ' + units[i][0];
+  }
+  var LABELS=['非常弱','弱','普通','強','非常強'];
+  var COLORS=['#dc2626','#f97316','#d97706','#16a34a','#0f766e'];
+  var TIPS=[
+    '太短或太常見，幾乎瞬間就會被破解。',
+    '容易被字典攻擊猜到，建議加長並混合字元。',
+    '還可以，但建議增加長度到 12 字以上並避免常見組合。',
+    '不錯！再長一點、避免可預測的規律會更好。',
+    '很棒，符合高強度密碼標準。'
+  ];
+  function evalStrength(val, targetLabel, targetTime, targetBar, tipsEl){
+    if(!val){ return null; }
+    if(typeof zxcvbn==='undefined'){ return null; }
+    var r=zxcvbn(val);
+    var score=r.score;
+    if(targetBar){ targetBar.style.width=((score+1)/5*100)+'%'; targetBar.style.background=COLORS[score]; }
+    if(targetLabel){ targetLabel.textContent=LABELS[score]; targetLabel.style.color=COLORS[score]; }
+    if(targetTime){ targetTime.textContent=crackTime(r.guesses); }
+    if(tipsEl){
+      var tips=[TIPS[score]];
+      if(r.feedback && r.feedback.warning){
+        var W={'This is a top-10 common password':'這是最常見的密碼之一','This is a top-100 common password':'這是極常見的密碼','This is a very common password':'這是非常常見的密碼','This is similar to a commonly used password':'和常見密碼很相似','A word by itself is easy to guess':'單一單字很容易被猜到','Names and surnames by themselves are easy to guess':'人名很容易被猜到','Common names and surnames are easy to guess':'常見人名很容易被猜到','Straight rows of keys are easy to guess':'鍵盤連續排列很容易被猜到','Short keyboard patterns are easy to guess':'短鍵盤規律很容易被猜到','Repeats like "aaa" are easy to guess':'重複字元（如 aaa）很容易被猜到','Repeats like "abcabcabc" are only slightly harder to guess than "abc"':'重複片段只比單次稍難猜','Sequences like abc or 6543 are easy to guess':'連續序列（abc、6543）很容易被猜到','Recent years are easy to guess':'近年年份很容易被猜到','Dates are often easy to guess':'日期很容易被猜到'};
+        tips.push('⚠️ '+(W[r.feedback.warning]||r.feedback.warning));
+      }
+      tipsEl.innerHTML=tips.map(function(t){return '<li>'+t+'</li>'}).join('');
+    }
+    return r;
+  }
+
+  // ---- 即時強度 ----
+  var strengthBox=$('#strength');
+  pw.addEventListener('input',function(){
+    if(pw.value){ strengthBox.classList.remove('hidden'); evalStrength(pw.value,$('#sLabel'),$('#sTime'),$('#meterbar'),$('#sTips')); }
+    else{ strengthBox.classList.add('hidden'); }
+    $('#breachResult').classList.add('hidden');
+  });
+
+  // ---- 密碼外洩查詢 ----
+  $('#checkBreach').addEventListener('click',async function(){
+    var val=pw.value;
+    var box=$('#breachResult');
+    if(!val){ box.classList.remove('hidden'); box.innerHTML='<span class="badge b-amber">請先輸入密碼</span>'; return; }
+    box.classList.remove('hidden');
+    box.innerHTML='<span class="spin"></span> 查詢中…（僅送出雜湊前 5 碼）';
+    try{
+      var h=await sha1(val), prefix=h.slice(0,5), suffix=h.slice(5);
+      var res=await fetch('https://api.pwnedpasswords.com/range/'+prefix);
+      var txt=await res.text();
+      var count=0;
+      txt.split('\n').forEach(function(line){
+        var p=line.split(':'); if(p[0].trim()===suffix){ count=parseInt(p[1],10); }
+      });
+      if(count>0){
+        box.innerHTML='<span class="badge b-red">⚠️ 已外洩</span> 這組密碼在已知資料外洩中出現過 <b>'+fmtInt(count)+'</b> 次，<b>請勿再使用</b>，並更換所有使用相同密碼的帳號。';
+      }else{
+        box.innerHTML='<span class="badge b-green">✓ 未發現外洩</span> 這組密碼未出現在 Have I Been Pwned 的外洩資料庫中（不代表絕對安全，仍請搭配強度與雙重驗證）。';
+      }
+    }catch(e){
+      box.innerHTML='<span class="badge b-amber">查詢失敗</span> 請稍後再試（'+e.message+'）。';
+    }
+  });
+
+  // ---- 強密碼產生器 ----
+  var SETS={up:'ABCDEFGHIJKLMNOPQRSTUVWXYZ',low:'abcdefghijklmnopqrstuvwxyz',num:'0123456789',sym:'!@#$%^&*()-_=+[]{};:,.?'};
+  var AMBIG=/[0O1lI]/g;
+  $('#len').addEventListener('input',function(){$('#lenval').textContent=this.value});
+  function generate(){
+    var pool='';
+    ['up','low','num','sym'].forEach(function(k){ if($('#'+k).checked) pool+=SETS[k]; });
+    if($('#amb').checked) pool=pool.replace(AMBIG,'');
+    if(!pool){ $('#genpw').value=''; $('#genStrength').textContent='請至少選一種字元'; return; }
+    var len=parseInt($('#len').value,10);
+    var arr=new Uint32Array(len), out='';
+    crypto.getRandomValues(arr);
+    for(var i=0;i<len;i++){ out+=pool[arr[i]%pool.length]; }
+    $('#genpw').value=out;
+    var r=(typeof zxcvbn!=='undefined')?zxcvbn(out):null;
+    $('#genStrength').innerHTML = r? ('<span style="color:'+COLORS[r.score]+'">'+LABELS[r.score]+'</span> · 破解需 '+crackTime(r.guesses)) : '已產生';
+  }
+  $('#genBtn').addEventListener('click',generate);
+  $('#copyBtn').addEventListener('click',function(){
+    var v=$('#genpw').value; if(!v) return;
+    navigator.clipboard.writeText(v).then(function(){ var b=$('#copyBtn'); var t=b.textContent; b.textContent='已複製'; setTimeout(function(){b.textContent=t},1200); });
+  });
+  generate();
+
+  // ---- Email 外洩查詢 ----
+  $('#checkEmail').addEventListener('click',async function(){
+    var email=$('#email').value.trim();
+    var box=$('#emailResult');
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ box.classList.remove('hidden'); box.innerHTML='<span class="badge b-amber">請輸入有效的 Email</span>'; return; }
+    box.classList.remove('hidden');
+    box.innerHTML='<span class="spin"></span> 查詢中…';
+    try{
+      var res=await fetch('https://api.xposedornot.com/v1/breach-analytics?email='+encodeURIComponent(email));
+      if(res.status===404){ box.innerHTML='<span class="badge b-green">✓ 未發現外洩</span> 這個 Email 未出現在已知的外洩事件中。'; return; }
+      var j=await res.json();
+      var list=(j.ExposedBreaches&&j.ExposedBreaches.breaches_details)||[];
+      if(!list.length){ box.innerHTML='<span class="badge b-green">✓ 未發現外洩</span> 這個 Email 未出現在已知的外洩事件中。'; return; }
+      var html='<span class="badge b-red">⚠️ 發現 '+list.length+' 筆外洩</span> 建議立即更換此 Email 相關帳號的密碼並開啟雙重驗證。';
+      list.forEach(function(b){
+        var data=(b.xposed_data||'').split(';').filter(Boolean);
+        html+='<div class="breach">'+
+          (b.logo?'<img src="'+b.logo+'" alt="" onerror="this.style.visibility=\'hidden\'">':'<div style="width:38px"></div>')+
+          '<div><div class="bt">'+b.breach+' <span style="color:var(--sub);font-weight:400;font-size:12px">'+(b.xposed_date||'')+'</span></div>'+
+          '<div class="bd">'+(b.details||'')+'</div>'+
+          (data.length?'<div class="tags">'+data.map(function(d){return '<span class="tag">'+d+'</span>'}).join('')+'</div>':'')+
+          '</div></div>';
+      });
+      box.innerHTML=html;
+    }catch(e){
+      box.innerHTML='<span class="badge b-amber">查詢失敗</span> 請稍後再試（'+e.message+'）。';
+    }
+  });
+  $('#email').addEventListener('keydown',function(e){ if(e.key==='Enter') $('#checkEmail').click(); });
+  $('#pw').addEventListener('keydown',function(e){ if(e.key==='Enter') $('#checkBreach').click(); });
+})();
+</script>
+</body>
+</html>
