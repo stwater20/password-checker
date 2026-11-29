@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://password.sectools.tw/sitemap.xml
